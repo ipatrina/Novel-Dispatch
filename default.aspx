@@ -16,8 +16,8 @@
 <Script runat=server>
 
     // Novel Dispatch
-    // Version: 7.1.2
-    // Date: 2025.01
+    // Version: 7.1.3
+    // Date: 2026.12
 
     // Configuration file
     string I_Config = @"C:\ProgramData\Novel Dispatch\config.txt";
@@ -145,6 +145,7 @@
                         string G_Filename = GetRequestHeader("Content-Disposition");
                         if (G_Filename.Contains(";")) { G_Filename = G_Filename.Substring(G_Filename.IndexOf(';') + 1).Trim(); } else { G_Filename = ""; }
                         if (G_Filename.Contains("=")) { G_Filename = HttpUtility.UrlDecode(G_Filename.Substring(G_Filename.IndexOf('=') + 1).Trim()); } else { G_Filename = ""; }
+                        G_Filename = G_Filename.Trim().Trim('"').Replace("/", "").Replace("\\", "").Trim().Trim('.');
                         if (string.IsNullOrEmpty(G_Filename)) { SetResponse(400); return; } if (G_Filename.ToLower().EndsWith(".tmp")) { SetResponse(403); return; }
                         G_Absolute += "\\" + G_Filename; if (File.Exists(G_Absolute)) { SetResponse(409); return; }
                         string G_Write_Binary = G_Absolute + ".dat.tmp";
@@ -219,7 +220,7 @@
                             G_File_Offset = BitConverter.ToInt64(G_Buffer_Info_Header, 8);
                             G_Block_Size = BitConverter.ToInt64(G_Buffer_Info_Header, 16);
                             G_Block_Count = BitConverter.ToInt64(G_Buffer_Info_Header, 24);
-                            G_Buffer_Block_Count = ((G_File_Length - G_File_Offset) + (G_Block_Size - ((G_File_Length - G_File_Offset) % G_Block_Size))) / G_Block_Size; if (G_Block_Count > G_Buffer_Block_Count) { G_Block_Count = G_Buffer_Block_Count; }
+                            G_Buffer_Block_Count = (G_File_Length - G_File_Offset + G_Block_Size - 1) / G_Block_Size; if (G_Block_Count > G_Buffer_Block_Count) { G_Block_Count = G_Buffer_Block_Count; }
                             G_Record_Offset = BitConverter.ToInt64(G_Buffer_Info_Header, 32);
 
                             if ((X_Write_Cancel || G_File_Length < 0) && !G_Write_Cancelled)
@@ -268,7 +269,7 @@
                                         }
                                         if (G_Write_Attempt >= S_Write_Attempt) { SetResponse(400); return; }
                                         if (File.Exists(G_Absolute)) { CloseStream(); File.Delete(G_Write_Binary); SetResponse(400); return; }
-                                        if (G_Write_Binary.Length < G_Content_Range_Length) { X_Stream_Binary.SetLength(G_Content_Range_Length); }
+                                        if (X_Stream_Binary.Length < G_Content_Range_Length) { X_Stream_Binary.SetLength(G_Content_Range_Length); }
                                         X_Stream_Binary.Seek(G_Content_Range_Start, SeekOrigin.Begin);
                                         X_Stream_Binary.Write(G_Bytes, 0, G_Bytes.Length);
                                         X_Stream_Binary.Close();
