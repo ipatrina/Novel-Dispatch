@@ -84,7 +84,7 @@ Please note that:
 
 Novel Dispatch (NDSP) enhances the Windows file-sharing experience with a brand-new architecture and design philosophy.
 
-Our in-house, next-generation zero-install HTTP-based C->S peer-to-peer upload protocol supports multi-threaded concurrent transfers while retaining resumable uploads. This boosts transfer efficiency under poor network conditions and simplifies the upload workflow.
+Our in-house, next-generation zero-install HTTP-based C->S end-to-end upload protocol supports multi-threaded concurrent transfers while retaining resumable uploads. This boosts transfer efficiency under poor network conditions and simplifies the upload workflow.
 
 NDSP now features a standalone configuration file and provides essential role-based access control (RBAC) through user groups.
 
